@@ -1009,17 +1009,30 @@ SELECT ai.create_vectorizer(
 **Current Generation (Recommended):**
 | Model | Purpose | Default Dimensions | Max Tokens/Request |
 |-------|---------|-------------------|-------------------|
-| `voyage-3.5-lite` | Cost & latency optimized | 1024 | 1M |
+| `voyage-4-large` | Best quality general-purpose & multilingual | 1024 | 120K |
+| `voyage-4` | General-purpose optimized | 1024 | 320K |
+| `voyage-4-lite` | Cost & latency optimized | 1024 | 1M |
+| `voyage-code-4` | Code retrieval specialized | 1024 | 120K |
 | `voyage-3.5` | General-purpose optimized | 1024 | 320K |
-| `voyage-3-large` | Best for general-purpose & multilingual | 1024 | 120K |
+| `voyage-3.5-lite` | Cost & latency optimized | 1024 | 1M |
+| `voyage-3-large` | General-purpose & multilingual | 1024 | 120K |
 | `voyage-code-3` | Code retrieval specialized | 1024 | 120K |
 | `voyage-finance-2` | Finance domain | 1024 | 120K |
 | `voyage-law-2` | Legal documents | 1024 | 120K |
 
+**Contextualized Embedding Models:**
+| Model | Purpose | Default Dimensions | Max Tokens/Request |
+|-------|---------|-------------------|-------------------|
+| `voyage-context-4` | Contextualized chunk embeddings (recommended) | 1024 | 120K |
+| `voyage-context-3` | Contextualized chunk embeddings | 1024 | 120K |
+
+See [Contextualized embeddings](#contextualized-embeddings) below for how these
+models are used.
+
 **Older Models:**
 | Model | Purpose | Default Dimensions | Max Tokens/Request |
 |-------|---------|-------------------|-------------------|
-| `voyage-3-lite` | General-purpose (older) | 512 | 120K |
+| `voyage-3-lite` | General-purpose (older) | 512 | 1M |
 | `voyage-2` | General-purpose (legacy) | - | 320K |
 
 #### Parameters
@@ -1038,6 +1051,33 @@ The function takes several parameters to customize the Voyage AI embedding confi
 #### Returns
 
 A JSON configuration object that you can use in [ai.create_vectorizer](#create-vectorizers).
+
+#### Contextualized embeddings
+
+Passing a `voyage-context-*` model (for example `voyage-context-3`) routes
+requests to Voyage AI's
+[contextualized embeddings API](https://docs.voyageai.com/docs/contextualized-chunk-embeddings).
+No extra configuration is required — the model name alone selects this behaviour:
+
+```sql
+SELECT ai.create_vectorizer(
+    'my_table'::regclass,
+    embedding => ai.embedding_voyageai(
+      'voyage-context-3',
+      1024
+    ),
+    -- other parameters...
+);
+```
+
+Note on behaviour: each chunk is embedded as its **own independent document**.
+The batch is sent to Voyage AI as a flat list of strings with auto-chunking
+enabled and a `chunk_size` equal to the model's per-chunk context window, so
+every input resolves to exactly one chunk and therefore one deterministic
+embedding. Cross-input contextualization (embedding a batch as the chunks of a
+single document) is intentionally not used, because the vectorizer batches
+unrelated chunks together. When `input_type` is `'query'`, auto-chunking is
+disabled because the API does not permit it on the query path.
 
 ## Formatting configuration
 

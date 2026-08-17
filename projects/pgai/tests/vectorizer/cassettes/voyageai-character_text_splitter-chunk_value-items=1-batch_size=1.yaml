@@ -65,7 +65,7 @@ interactions:
       message: OK
 - request:
     body: '{"input": ["post_1"], "model": "voyage-3-lite", "input_type": "document",
-      "truncation": true, "encoding_format": "base64"}'
+      "truncation": true, "output_dtype": null, "output_dimension": null, "encoding_format": "base64"}'
     headers:
       Content-Type:
       - application/json
