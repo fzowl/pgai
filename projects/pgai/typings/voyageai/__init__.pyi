@@ -4,6 +4,13 @@ class EmbeddingsObject:
     embeddings: list[list[float]]
     total_tokens: int
 
+class ContextualizedEmbeddingResult:
+    embeddings: list[list[float]]
+
+class ContextualizedEmbeddingsObject:
+    results: list[ContextualizedEmbeddingResult]
+    total_tokens: int
+
 class Client:
     """Voyage AI Client
 
@@ -41,3 +48,13 @@ class AsyncClient:
         input_type: str | None = ...,
         truncation: bool = ...,
     ) -> EmbeddingsObject: ...
+    async def contextualized_embed(
+        self,
+        inputs: list[str] | list[list[str]],
+        model: str | None = ...,
+        input_type: str | None = ...,
+        output_dimension: int | None = ...,
+        output_dtype: str | None = ...,
+        enable_auto_chunking: bool = ...,
+        chunk_size: int | None = ...,
+    ) -> ContextualizedEmbeddingsObject: ...

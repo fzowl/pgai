@@ -1,11 +1,11 @@
-# Use pgai with Voyage AI
+# Use pgai with VoyageAI by MongoDB
 
 This page shows you how to:
 
-- [Configure pgai for Voyage AI](#configure-pgai-for-voyage-ai)
+- [Configure pgai for VoyageAI by MongoDB](#configure-pgai-for-voyage-ai)
 - [Add AI functionality to your database](#usage)
 
-## Configure pgai for Voyage AI
+## Configure pgai for VoyageAI by MongoDB
 
 To use the Voyage AI functions, you need a [Voyage AI API key](https://docs.voyageai.com/docs/api-key-and-installation#authentication-with-api-keys).
 

@@ -1,7 +1,7 @@
-# Vectorizer quick start with VoyageAI
+# Vectorizer quick start with VoyageAI by MongoDB
 
 This page shows you how to create a vectorizer and run a semantic search on the automatically embedded data on a self-hosted Postgres instance.
-To follow this tutorial you need to have a Voyage AI account API key. You can get one [here](https://www.voyageai.com/).
+To follow this tutorial you need to have a VoyageAI by MongoDB account API key. You can get one [here](https://www.voyageai.com/).
 
 ## Setup a local development environment
 
@@ -94,31 +94,39 @@ Now you can create and run a vectorizer. A vectorizer is a pgai concept, it proc
       'blog'::regclass,
       loading => ai.loading_column('contents'),
       embedding => ai.embedding_voyageai(
-        'voyage-3.5-lite',  -- or 'voyage-3.5', 'voyage-3-large', 'voyage-code-3', etc.
-        1024  -- default dimensions for voyage-3.5-lite
+        'voyage-4-lite',  -- or 'voyage-4', 'voyage-4-large', 'voyage-code-4', etc.
+        1024  -- default dimensions for voyage-4-lite
       ),
       destination => ai.destination_table('blog_contents_embeddings')
     );
     ```
 
-    **Available Voyage AI Models:**
-    - `voyage-3.5-lite`: Cost & latency optimized, 1024 dims (1M tokens/request) - **Recommended**
-    - `voyage-3.5`: General-purpose optimized, 1024 dims (320K tokens/request)
-    - `voyage-3-large`: Best for general-purpose & multilingual, 1024 dims (120K tokens/request)
-    - `voyage-code-3`: Specialized for code retrieval, 1024 dims (120K tokens/request)
+    **Available VoyageAI by MongoDB Models:**
+
+    _Current generation (32K-token context, recommended):_
+    - `voyage-4`: General-purpose optimized, 1024 dims (320K tokens/request)
+    - `voyage-4-large`: Best for general-purpose & multilingual, 1024 dims (120K tokens/request)
+    - `voyage-4-lite`: Cost & latency optimized, 1024 dims (1M tokens/request) - **Recommended**
+    - `voyage-code-4`: Specialized for code retrieval, 1024 dims (120K tokens/request)
     - `voyage-finance-2`: Finance domain optimized, 1024 dims
     - `voyage-law-2`: Legal document optimized, 1024 dims
-    - `voyage-3-lite`: Older model, 512 dims (120K tokens/request)
+
+    _Contextualized chunk embeddings (auto-chunked, `chunk_size` = 32000):_
+    - `voyage-context-4`: Contextualized chunk embeddings, 1024 dims (120K tokens/request)
+    - `voyage-context-3`: Contextualized chunk embeddings (older), 1024 dims (120K tokens/request)
+
+    _Older models:_
+    - `voyage-3.5`, `voyage-3.5-lite`, `voyage-3-large`, `voyage-code-3`, `voyage-3-lite`, `voyage-2`
 
     **Flexible Dimensions (New!):**
-    For voyage-3.x models, you can specify `output_dimension` to reduce storage and improve performance:
+    For voyage-3.x and voyage-4 models, you can specify `output_dimension` to reduce storage and improve performance:
     ```sql
     -- Use 256 dimensions for 75% storage reduction
     SELECT ai.create_vectorizer(
       'blog'::regclass,
       loading => ai.loading_column('contents'),
       embedding => ai.embedding_voyageai(
-        'voyage-3.5-lite',
+        'voyage-4-lite',
         1024,                     -- Schema dimensions
         output_dimension => 256   -- Actual embedding dimensions
       ),
@@ -140,7 +148,7 @@ Now you can create and run a vectorizer. A vectorizer is a pgai concept, it proc
       'blog'::regclass,
       loading => ai.loading_column('contents'),
       embedding => ai.embedding_voyageai(
-        'voyage-3.5-lite',
+        'voyage-4-lite',
         1024,
         output_dtype => 'int8'  -- Options: float, int8, uint8, binary, ubinary
       ),
@@ -174,7 +182,7 @@ Now you can create and run a vectorizer. A vectorizer is a pgai concept, it proc
    ```sql
    SELECT
        chunk,
-       embedding <=>  ai.voyageai_embed('voyage-3.5-lite', 'good food') as distance
+       embedding <=>  ai.voyageai_embed('voyage-4-lite', 'good food') as distance
    FROM blog_contents_embeddings
    ORDER BY distance;
    ```
