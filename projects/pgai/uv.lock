@@ -4395,7 +4395,7 @@ requires-dist = [
     { name = "tiktoken", marker = "extra == 'vectorizer-worker'", specifier = ">=0.7,<1.0" },
     { name = "torch", marker = "extra == 'semantic-catalog'", specifier = ">=2.6.0" },
     { name = "typing-extensions", specifier = ">=4.0,<5.0" },
-    { name = "voyageai", marker = "python_full_version < '3.13' and extra == 'vectorizer-worker'", specifier = ">=0.3.1,<0.3.2" },
+    { name = "voyageai", marker = "python_full_version < '3.13' and extra == 'vectorizer-worker'", specifier = ">=0.4.1,<0.6" },
 ]
 provides-extras = ["semantic-catalog", "sqlalchemy", "vectorizer-worker"]
 
@@ -7222,11 +7222,12 @@ wheels = [
 
 [[package]]
 name = "voyageai"
-version = "0.3.1"
+version = "0.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
     { name = "aiolimiter" },
+    { name = "langchain-text-splitters" },
     { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
     { name = "numpy", version = "2.3.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pillow" },
@@ -7235,9 +7236,9 @@ dependencies = [
     { name = "tenacity" },
     { name = "tokenizers" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/24/b4/a55ed5b5208aecb3e8575e7c46358f021f4620c1d2ba84caedb8319fc9f0/voyageai-0.3.1.tar.gz", hash = "sha256:93c6bd519e26ecb41ba5ebd020788fbc0d78df2f923138faa03543fe711b0ee5", size = 18717 }
+sdist = { url = "https://files.pythonhosted.org/packages/ae/d3/b96ecab961692dd55fc5b54fef916c2bc37a942ef33fcc937779d2aaa161/voyageai-0.5.0.tar.gz", hash = "sha256:ed2775fe9faeb96cc2b3931edc35d76185d19f34f1523d1f70535f0451126ae9", size = 37000 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/aa/1d/12e46b85e80ac730c1c8da46a0aeec2cf3ee3bcad4f4c2ee65e2b89d9720/voyageai-0.3.1-py3-none-any.whl", hash = "sha256:2d0751ef8b944711efc9ee809760d13807b431cd28917cb19c5455963f3fd998", size = 25149 },
+    { url = "https://files.pythonhosted.org/packages/0d/c4/732038d97a0ac02d690f295a9ee28f4d0553894478ca6944411428e544f7/voyageai-0.5.0-py3-none-any.whl", hash = "sha256:5d7e8dc3b74cac4646d4a835a65cf8c9764070c90353e322d84a91a16207e78b", size = 46561 },
 ]
 
 [[package]]

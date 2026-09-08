@@ -1,9 +1,11 @@
 import os
+from typing import Any
 
 import pytest
 from dotenv import load_dotenv
 
-from pgai.vectorizer.embedders import OpenAI
+from pgai.vectorizer.embedders import OpenAI, VoyageAI
+from pgai.vectorizer.embedders.voyageai import voyage_max_tokens_per_batch
 from pgai.vectorizer.embeddings import (
     batch_indices,
 )
@@ -139,3 +141,115 @@ async def test_openai_embeddings_doesnt_break_300k_tokens_but_estimator(
     # which should mean 2 requests
     responses = [response async for response in result]
     assert len(responses) == 2
+
+
+@pytest.mark.parametrize(
+    "model,expected",
+    [
+        ("voyage-4-lite", 1_000_000),
+        ("voyage-3.5-lite", 1_000_000),
+        ("voyage-3-lite", 1_000_000),
+        ("voyage-4", 320_000),
+        ("voyage-3.5", 320_000),
+        ("voyage-3", 320_000),
+        ("voyage-2", 320_000),
+        ("voyage-4-large", 120_000),
+        ("voyage-code-4", 120_000),
+        ("voyage-finance-2", 120_000),
+        ("voyage-law-2", 120_000),
+        ("voyage-context-3", 120_000),
+        ("voyage-context-4", 120_000),
+        # Unknown/future models fall back to the conservative default.
+        ("some-new-model", 120_000),
+    ],
+)
+def test_voyage_max_tokens_per_batch(model: str, expected: int):
+    assert voyage_max_tokens_per_batch(model) == expected
+
+
+class _FakeContextResult:
+    def __init__(self, embedding: list[float]):
+        # The API returns a list of chunk embeddings per input; here each input
+        # resolves to exactly one chunk.
+        self.embeddings = [embedding]
+
+
+class _FakeContextResponse:
+    def __init__(self, n: int):
+        self.results = [_FakeContextResult([float(i)]) for i in range(n)]
+        self.total_tokens = n
+
+
+class _FakeAsyncClient:
+    """Records the last contextualized_embed call for assertions."""
+
+    last_call: dict[str, Any] = {}
+
+    def __init__(self, api_key: str | None = None):
+        pass
+
+    async def contextualized_embed(self, inputs: Any, **kwargs: Any):
+        _FakeAsyncClient.last_call = {"inputs": inputs, "kwargs": kwargs}
+        return _FakeContextResponse(len(inputs))
+
+
+def _make_voyageai(model: str, input_type: str | None) -> VoyageAI:
+    embedder = VoyageAI(
+        implementation="voyageai",
+        model=model,
+        input_type=input_type,  # type: ignore
+        api_key_name="VOYAGE_API_KEY",  # type: ignore
+    )
+    embedder.set_api_key({"VOYAGE_API_KEY": "fake"})
+    return embedder
+
+
+async def test_voyageai_contextualized_document_path(monkeypatch: pytest.MonkeyPatch):
+    import voyageai
+
+    monkeypatch.setattr(voyageai, "AsyncClient", _FakeAsyncClient)
+    embedder = _make_voyageai("voyage-context-4", "document")
+
+    response = await embedder.call_embed_api(["a", "b", "c"])
+
+    call = _FakeAsyncClient.last_call
+    # Documents use the nested list[list[str]] format: each already-produced
+    # chunk is wrapped as its own single-chunk document, so the API returns
+    # exactly one embedding per input without server-side auto-chunking.
+    assert call["inputs"] == [["a"], ["b"], ["c"]]
+    assert call["kwargs"]["input_type"] == "document"
+    # One embedding per input.
+    assert len(response.embeddings) == 3
+
+
+async def test_voyageai_contextualized_query_path(monkeypatch: pytest.MonkeyPatch):
+    import voyageai
+
+    monkeypatch.setattr(voyageai, "AsyncClient", _FakeAsyncClient)
+    embedder = _make_voyageai("voyage-context-4", "query")
+
+    response = await embedder.call_embed_api(["what is pgai?"])
+
+    call = _FakeAsyncClient.last_call
+    # Queries use the flat list[str] format, one query per element.
+    assert call["inputs"] == ["what is pgai?"]
+    assert call["kwargs"]["input_type"] == "query"
+    assert len(response.embeddings) == 1
+
+
+async def test_voyageai_contextualized_default_input_type(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    import voyageai
+
+    monkeypatch.setattr(voyageai, "AsyncClient", _FakeAsyncClient)
+    # input_type unset defaults to the nested (document) format.
+    embedder = _make_voyageai("voyage-context-4", None)
+
+    response = await embedder.call_embed_api(["a", "b"])
+
+    call = _FakeAsyncClient.last_call
+    assert call["inputs"] == [["a"], ["b"]]
+    # No input_type is sent when it is unset.
+    assert "input_type" not in call["kwargs"]
+    assert len(response.embeddings) == 2

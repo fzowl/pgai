@@ -42,7 +42,7 @@ See the [install from source](docs/install/source.md) guide for instructions on 
 
 This section will walk you through the steps to get started with pgai and Ollama using docker and show you the major features of pgai. 
 
-Please note that using Ollama requires a large (>4GB) download of the docker image and model. If you don't want to download so much data, you may want to use the [OpenAI quick start](/docs/vectorizer/quick-start-openai.md) or [VoyageAI quick start](/docs/vectorizer/quick-start-voyage.md) instead.
+Please note that using Ollama requires a large (>4GB) download of the docker image and model. If you don't want to download so much data, you may want to use the [OpenAI quick start](/docs/vectorizer/quick-start-openai.md) or [VoyageAI by MongoDB quick start](/docs/vectorizer/quick-start-voyage.md) instead.
 
 ### Setup
 
@@ -216,7 +216,7 @@ The following models are supported (click on the model to learn more):
 | **[OpenAI](docs/model_calling/openai.md)**                       |     ✔️️      |    ✔️     |        ✔️         |              |      ✔️      |              |            |
 | **[Anthropic](docs/model_calling/anthropic.md)**                 |              |           |                   |      ✔️      |              |              |            |
 | **[Cohere](docs/model_calling/cohere.md)**                       |      ✔️      |    ✔️     |        ✔️         |              |              |      ✔️      |     ✔️     |
-| **[Voyage AI](docs/model_calling/voyageai.md)**                  |              |    ✔️     |                   |              |              |              |            |
+| **[VoyageAI by MongoDB](docs/model_calling/voyageai.md)**                  |              |    ✔️     |                   |              |              |              |            |
 | **[Huggingface (with LiteLLM)](docs/model_calling/litellm.md)**  |              |    ✔️     |                   |              |              |              |            |
 | **[Mistral (with LiteLLM)](docs/model_calling/litellm.md)**      |              |    ✔️     |                   |              |              |              |            |
 | **[Azure OpenAI (with LiteLLM)](docs/model_calling/litellm.md)** |              |    ✔️     |                   |              |              |              |            |
