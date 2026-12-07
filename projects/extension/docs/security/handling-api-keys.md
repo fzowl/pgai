@@ -26,7 +26,7 @@ default is provider-dependent:
 | Anthropic | ANTHROPIC_API_KEY      |
 | Cohere    | COHERE_API_KEY         |
 | OpenAI    | OPENAI_API_KEY         |
-| VoyageAI  | VOYAGE_API_KEY         |
+| Voyage AI by MongoDB | VOYAGE_API_KEY         |
 
 
 ## Configure an API key in Timescale Cloud

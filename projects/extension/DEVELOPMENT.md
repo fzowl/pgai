@@ -131,8 +131,8 @@ To set up the tests:
       - `ANTHROPIC_API_KEY` - an [Anthropic API Key](https://docs.anthropic.com/en/docs/quickstart#set-your-api-key) for Anthropic unit testing.
    - **Cohere**:
       - `COHERE_API_KEY` - a [Cohere API Key](https://docs.cohere.com/docs/rate-limits) for Cohere unit testing.
-   - **Voyage**:
-      - `VOYAGE_API_KEY` - a [Voyage API Key](https://www.voyageai.com/) for Voyage unit testing.
+   - **Voyage AI by MongoDB**:
+      - `VOYAGE_API_KEY` - a [Voyage API Key](https://www.voyageai.com/) for Voyage AI by MongoDB unit testing.
 
    Providing these keys automatically enables the corresponding tests.
 

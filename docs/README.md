@@ -35,7 +35,7 @@ Vectorizer automates the embedding process within your database management by tr
 - **Quickstart guides**:
   * [Vectorizer quickstart for Ollama](vectorizer/quick-start.md): setup your developer environment, create and run a vectorizer.
   * [Vectorizer quickstart for OpenAI](vectorizer/quick-start-openai.md): setup your developer environment, create and run a vectorizer using OpenAI.
-  * [Vectorizer quickstart for Voyage](vectorizer/quick-start-voyage.md): setup your developer environment, create and run a vectorizer using Voyage. 
+  * [Vectorizer quickstart for Voyage AI by MongoDB](vectorizer/quick-start-voyage.md): setup your developer environment, create and run a vectorizer using Voyage AI by MongoDB. 
 - **References**:
   * [pgai Vectorizer API reference](vectorizer/api-reference.md): API reference for Vectorizer functions 
   * [Documentation for vectorizer worker](vectorizer/worker.md): explain how to run vectorizers on a self-hosted PostgreSQL instance.

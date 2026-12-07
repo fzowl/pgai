@@ -57,7 +57,7 @@ textual, data analysis, and semantic search:
 
 Vectorizer supports the following vector embedding providers as first-party integrations:
 - [Ollama](https://ollama.com/)
-- [Voyage AI](https://www.voyageai.com/)
+- [Voyage AI by MongoDB](https://www.voyageai.com/)
 - [OpenAI](https://openai.com/)
 
 Additionally, through the [LiteLLM](https://litellm.ai) provider we support:
@@ -78,7 +78,7 @@ The default key names are:
 | Provider  | Key name       |
 |-----------|----------------|
 | OpenAI    | OPENAI_API_KEY |
-| Voyage AI | VOYAGE_API_KEY |
+| Voyage AI by MongoDB | VOYAGE_API_KEY |
 
 Setting up your API keys is done differently depending on whether you are using Vectorizer in
 Timescale Cloud or on a self-hosted Postgres server.

@@ -366,7 +366,7 @@ The following models are supported for embedding:
 
 - [Ollama](/docs/vectorizer/api-reference.md#aiembedding_ollama)
 - [OpenAI](/docs/vectorizer/api-reference.md#aiembedding_openai)
-- [Voyage AI](/docs/vectorizer/api-reference.md#aiembedding_voyageai)
+- [Voyage AI by MongoDB](/docs/vectorizer/api-reference.md#aiembedding_voyageai)
 - [Cohere](/docs/vectorizer/api-reference.md#aiembedding_litellm)
 - [Huggingface](/docs/vectorizer/api-reference.md#aiembedding_litellm)
 - [Mistral](/docs/vectorizer/api-reference.md#aiembedding_litellm)
@@ -407,7 +407,7 @@ Many specialized vector databases create embeddings for you. However, they typic
 - [Semantic Catalog (Text-to-SQL)](/docs/semantic_catalog/README.md) - Learn how to use the semantic catalog to improve the translation of natural language to SQL for agentic applications.
 - [The vectorizer quick start above](#quick-start)
 - [Quick start with OpenAI](/docs/vectorizer/quick-start-openai.md)
-- [Quick start with VoyageAI](/docs/vectorizer/quick-start-voyage.md)
+- [Quick start with Voyage AI by MongoDB](/docs/vectorizer/quick-start-voyage.md)
 
 ## Tutorials about pgai vectorizer
 - [How to Automatically Create & Update Embeddings in PostgreSQL—With One SQL Query](https://www.timescale.com/blog/how-to-automatically-create-update-embeddings-in-postgresql/)
