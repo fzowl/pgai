@@ -1,11 +1,11 @@
-# Vectorizer quick start with VoyageAI
+# Vectorizer quick start with Voyage AI by MongoDB
 
 This page shows you how to create a vectorizer and run a semantic search on the automatically embedded data on a self-hosted Postgres instance.
-To follow this tutorial you need to have a Voyage AI account API key. You can get one [here](https://www.voyageai.com/).
+To follow this tutorial you need to have a Voyage AI by MongoDB account API key. You can get one [here](https://www.voyageai.com/).
 
 ## Setup a local development environment
 
-To set up a development environment for Voyage AI, create a docker-compose file that includes:
+To set up a development environment for Voyage AI by MongoDB, create a docker-compose file that includes:
 - The official TimescaleDB docker image with pgai, pgvectorscale and timescaledb included
 - The pgai vectorizer worker image
 
@@ -94,33 +94,34 @@ Now you can create and run a vectorizer. A vectorizer is a pgai concept, it proc
       'blog'::regclass,
       loading => ai.loading_column('contents'),
       embedding => ai.embedding_voyageai(
-        'voyage-3.5-lite',  -- or 'voyage-3.5', 'voyage-3-large', 'voyage-code-3', etc.
-        1024  -- default dimensions for voyage-3.5-lite
+        'voyage-4-lite',  -- or 'voyage-4', 'voyage-4-large', 'voyage-code-4', etc.
+        1024  -- default dimensions for voyage-4-lite
       ),
       destination => ai.destination_table('blog_contents_embeddings')
     );
     ```
 
-    **Available Voyage AI Models:**
-    - `voyage-3.5-lite`: Cost & latency optimized, 1024 dims (1M tokens/request) - **Recommended**
-    - `voyage-3.5`: General-purpose optimized, 1024 dims (320K tokens/request)
-    - `voyage-3-large`: Best for general-purpose & multilingual, 1024 dims (120K tokens/request)
-    - `voyage-code-3`: Specialized for code retrieval, 1024 dims (120K tokens/request)
+    **Available Voyage AI by MongoDB Models:**
+    - `voyage-4-lite`: Optimized for latency and cost, 1024 dims (1M tokens/request) - **Recommended**
+    - `voyage-4`: General-purpose optimized, 1024 dims (320K tokens/request)
+    - `voyage-4-large`: Best general-purpose & multilingual retrieval quality, 1024 dims (120K tokens/request)
+    - `voyage-code-4`: Code retrieval, 1024 dims
     - `voyage-finance-2`: Finance domain optimized, 1024 dims
     - `voyage-law-2`: Legal document optimized, 1024 dims
-    - `voyage-3-lite`: Older model, 512 dims (120K tokens/request)
+    - `voyage-context-4`: Contextualized chunk embeddings, 1024 dims (see the [API reference](/docs/vectorizer/api-reference.md#aiembedding_voyageai))
+    - Older models still work, for example `voyage-3.5-lite`, `voyage-3.5`, `voyage-3-large`, `voyage-code-3`, `voyage-context-3` and `voyage-3-lite` (512 dims).
 
-    **Flexible Dimensions (New!):**
-    For voyage-3.x models, you can specify `output_dimension` to reduce storage and improve performance:
+    **Flexible Dimensions:**
+    The voyage-4 family, `voyage-code-4`, `voyage-context-*`, `voyage-3-large`, `voyage-3.5`, `voyage-3.5-lite` and `voyage-code-3`
+    support 256, 512, 1024 (default) and 2048 dimensions. Set the `dimensions` argument to the one you want, to reduce storage and improve performance:
     ```sql
     -- Use 256 dimensions for 75% storage reduction
     SELECT ai.create_vectorizer(
       'blog'::regclass,
       loading => ai.loading_column('contents'),
       embedding => ai.embedding_voyageai(
-        'voyage-3.5-lite',
-        1024,                     -- Schema dimensions
-        output_dimension => 256   -- Actual embedding dimensions
+        'voyage-4-lite',
+        256
       ),
       destination => ai.destination_table('blog_embeddings_compact')
     );
@@ -132,30 +133,7 @@ Now you can create and run a vectorizer. A vectorizer is a pgai concept, it proc
     - **1024 dims**: Default, best accuracy (recommended for most use cases)
     - **2048 dims**: Maximum accuracy for complex tasks
 
-    **Quantization (New!):**
-    Use `output_dtype` to reduce network bandwidth and API costs:
-    ```sql
-    -- Use int8 quantization for 4x bandwidth reduction
-    SELECT ai.create_vectorizer(
-      'blog'::regclass,
-      loading => ai.loading_column('contents'),
-      embedding => ai.embedding_voyageai(
-        'voyage-3.5-lite',
-        1024,
-        output_dtype => 'int8'  -- Options: float, int8, uint8, binary, ubinary
-      ),
-      destination => ai.destination_table('blog_embeddings_quantized')
-    );
-    ```
-
-    **Quantization Options:**
-    - **float**: Default, no compression (4 bytes per dimension)
-    - **int8**: Integer quantization, 4x smaller transfer (~1 byte per dim)
-    - **uint8**: Unsigned integer quantization, 4x smaller
-    - **binary**: Maximum compression, 32x smaller (1 bit per dim)
-    - **ubinary**: Unsigned binary, 32x smaller
-
-    Note: Quantized embeddings are automatically converted to float for storage in PostgreSQL, so you get bandwidth savings but not storage savings.
+    The other models have a fixed dimension, which `dimensions` has to match.
 
 1. **Check the vectorizer worker logs** 
    ```shell
@@ -174,7 +152,7 @@ Now you can create and run a vectorizer. A vectorizer is a pgai concept, it proc
    ```sql
    SELECT
        chunk,
-       embedding <=>  ai.voyageai_embed('voyage-3.5-lite', 'good food') as distance
+       embedding <=>  ai.voyageai_embed('voyage-4-lite', 'good food') as distance
    FROM blog_contents_embeddings
    ORDER BY distance;
    ```
@@ -190,9 +168,9 @@ The results look like:
 | Cloud computing has revolutionized the way businesses operate... | 0.9131323552491029 |
 
 
-## Reranking with Voyage AI
+## Reranking with Voyage AI by MongoDB
 
-Voyage AI also provides reranking capabilities to improve search result relevance. Reranking takes your initial search results and reorders them based on relevance to your query.
+Voyage AI by MongoDB also provides reranking capabilities to improve search result relevance. Reranking takes your initial search results and reorders them based on relevance to your query.
 
 ### Using the Reranker
 
@@ -200,7 +178,7 @@ Voyage AI also provides reranking capabilities to improve search result relevanc
 ```sql
 SELECT *
 FROM ai.voyageai_rerank_simple(
-  'rerank-2.5',
+  'rerank-3',
   'What are best practices for healthy eating?',
   ARRAY[
     'Maintaining a healthy diet can be challenging for busy professionals...',
@@ -226,7 +204,7 @@ ORDER BY relevance_score DESC;
 ```sql
 SELECT *
 FROM ai.voyageai_rerank_simple(
-  'rerank-2.5-lite',
+  'rerank-3-lite',
   'healthy eating',
   ARRAY['...'],
   api_key => 'your-api-key',
@@ -238,6 +216,12 @@ ORDER BY relevance_score DESC;
 ### Available Reranker Models
 
 **Current Generation (Recommended):**
+| Model | Context Length | Best For |
+|-------|---------------|----------|
+| `rerank-3` | 32K tokens | Quality |
+| `rerank-3-lite` | 32K tokens | Latency & quality balance |
+
+**Also available:**
 | Model | Context Length | Best For |
 |-------|---------------|----------|
 | `rerank-2.5` | 32K tokens | Quality with multilingual/instruction support |

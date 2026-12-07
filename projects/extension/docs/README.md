@@ -26,7 +26,7 @@ The following models are supported (click on the model to learn more):
 | **[OpenAI](model_calling/openai.md)**                       |     ✔️️      |    ✔️     |        ✔️         |              |      ✔️      |              |            |
 | **[Anthropic](model_calling/anthropic.md)**                 |              |           |                   |      ✔️      |              |              |            |
 | **[Cohere](model_calling/cohere.md)**                       |      ✔️      |    ✔️     |        ✔️         |              |              |      ✔️      |     ✔️     |
-| **[Voyage AI](model_calling/voyageai.md)**                  |              |    ✔️     |                   |              |              |              |            |
+| **[Voyage AI by MongoDB](model_calling/voyageai.md)** |              |    ✔️     |                   |              |              |              |            |
 | **[Huggingface (with LiteLLM)](model_calling/litellm.md)**  |              |    ✔️     |                   |              |              |              |            |
 | **[Mistral (with LiteLLM)](model_calling/litellm.md)**      |              |    ✔️     |                   |              |              |              |            |
 | **[Azure OpenAI (with LiteLLM)](model_calling/litellm.md)** |              |    ✔️     |                   |              |              |              |            |

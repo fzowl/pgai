@@ -34,7 +34,7 @@ Configuration (default values):
 ]
 
 Installation and Setup:
-1. Create directory with compose.yaml - make sure you enter your Voyage AI and OpenAI API keys in compose.yaml
+1. Create directory with compose.yaml - make sure you enter your Voyage AI by MongoDB and OpenAI API keys in compose.yaml
 2. Start services: `docker compose up -d`
 3. Connect to the database: `docker compose exec -it db psql`
 3. Enable pgai extension:
@@ -100,7 +100,7 @@ Dataset Setup:
 Usage:
 1. First-time setup:
    - Ensure PostgreSQL Docker container is running with pgai extension
-   - Ensure OpenAI and Voyage AI API keys are entered in compose.yaml (required)
+   - Ensure OpenAI and Voyage AI by MongoDB API keys are entered in compose.yaml (required)
    - Configure Config class parameters if needed (top of file)
 
 2. Generate chunks - chunks are randomly selected from db, so you can run
@@ -127,6 +127,6 @@ Outputs:
 - detailed_results.csv: Per-question evaluation results
 
 Links:
-1. Voyage AI x pgai Vectorizer Quickstart: https://github.com/timescale/pgai/blob/main/docs/vectorizer/quick-start-voyage.md
+1. Voyage AI by MongoDB x pgai Vectorizer Quickstart: https://github.com/timescale/pgai/blob/main/docs/vectorizer/quick-start-voyage.md
 2. SEC Filings dataset: https://huggingface.co/datasets/MemGPT/example-sec-filings/tree/main
-3. Voyage AI Text Embedding API docs: https://docs.voyageai.com/docs/embeddings
+3. Voyage AI by MongoDB Text Embedding API docs: https://docs.voyageai.com/docs/embeddings

@@ -13,7 +13,11 @@ from ..embeddings import (
     Usage,
     logger,
 )
-from .voyageai import voyage_max_tokens_per_batch, voyage_token_counter
+from .voyageai import (
+    VOYAGE_WRAPPER_NAME,
+    voyage_max_tokens_per_batch,
+    voyage_token_counter,
+)
 
 
 class LiteLLM(ApiKeyMixin, BaseModel, Embedder):
@@ -178,12 +182,16 @@ class LiteLLM(ApiKeyMixin, BaseModel, Embedder):
         # This is useless, and confusing, so we suppress it.
         litellm.suppress_debug_info = True
         api_key = None if self.api_key_name is None else self._api_key
-        response = await litellm.aembedding(  # type: ignore
-            model=self.model,
-            input=documents,
-            api_key=api_key,
-            **self.extra_options,
-        )
+        model, custom_llm_provider, _, _ = litellm.get_llm_provider(self.model)  # type: ignore
+        if custom_llm_provider == "voyage":
+            response = await self._call_voyage_embed_api(model, documents, api_key)
+        else:
+            response = await litellm.aembedding(  # type: ignore
+                model=self.model,
+                input=documents,
+                api_key=api_key,
+                **self.extra_options,
+            )
         usage = (
             Usage(
                 prompt_tokens=response.usage.prompt_tokens,
@@ -195,3 +203,37 @@ class LiteLLM(ApiKeyMixin, BaseModel, Embedder):
         return EmbeddingResponse(
             embeddings=[d["embedding"] for d in response["data"]], usage=usage
         )
+
+    async def _call_voyage_embed_api(
+        self, model: str, documents: list[str], api_key: str | None
+    ) -> Any:
+        """
+        LiteLLM calls the Voyage API directly, not through the Voyage SDK, and
+        does not forward custom headers for it. So the headers the SDK would
+        set are put on the HTTP client of the request instead.
+        """
+        # Note: deferred import to avoid import overhead
+        import litellm
+        from litellm.llms.custom_httpx.http_handler import (  # type: ignore
+            AsyncHTTPHandler,
+        )
+
+        from pgai import __version__
+
+        client = AsyncHTTPHandler()
+        client.client.headers.update(
+            {
+                "X-Voyage-Model": model,
+                "X-Voyage-Wrapper": f"{VOYAGE_WRAPPER_NAME}/{__version__}",
+            }
+        )
+        try:
+            return await litellm.aembedding(  # type: ignore
+                model=self.model,
+                input=documents,
+                api_key=api_key,
+                client=client,
+                **self.extra_options,
+            )
+        finally:
+            await client.close()

@@ -965,12 +965,12 @@ A JSON configuration object that you can use in [ai.create_vectorizer](#create-v
 
 ### ai.embedding_voyageai
 
-You use the `ai.embedding_voyageai` function to use a Voyage AI model to generate embeddings.
+You use the `ai.embedding_voyageai` function to use a Voyage AI by MongoDB model to generate embeddings.
 
 The purpose of `ai.embedding_voyageai` is to:
-- Define which Voyage AI model to use.
+- Define which Voyage AI by MongoDB model to use.
 - Specify the dimensionality of the embeddings.
-- Configure the model's truncation behaviour, and api key name.
+- Configure the api key name.
 - Configure the input type.
 
 #### Example usage
@@ -981,10 +981,9 @@ This function is used to create an embedding configuration object that is passed
 SELECT ai.create_vectorizer(
     'my_table'::regclass,
     embedding => ai.embedding_voyageai(
-      'voyage-3.5-lite',  -- or 'voyage-3.5', 'voyage-3-large', etc.
-      1024,               -- default dimensions for voyage-3.5 models
-      api_key_name => "TEST_API_KEY",
-      output_dimension => 512  -- Optional: use 256, 512, 1024, or 2048
+      'voyage-4-lite',    -- or 'voyage-4', 'voyage-4-large', 'voyage-code-4', etc.
+      1024,               -- default dimensions for the voyage-4 family
+      api_key_name => 'TEST_API_KEY'
     ),
     -- other parameters...
 );
@@ -996,44 +995,70 @@ SELECT ai.create_vectorizer(
 SELECT ai.create_vectorizer(
     'articles'::regclass,
     embedding => ai.embedding_voyageai(
-      'voyage-3-large',
-      1024,                    -- Schema dimensions
-      output_dimension => 256  -- Actual embedding dimensions
+      'voyage-4-large',
+      256
     ),
     destination => ai.destination_table('articles_embeddings_256d')
 );
 ```
 
+**Example with a contextualized chunk embedding model:**
+```sql
+SELECT ai.create_vectorizer(
+    'articles'::regclass,
+    embedding => ai.embedding_voyageai(
+      'voyage-context-4',
+      1024,
+      input_type => 'document'
+    ),
+    destination => ai.destination_table('articles_embeddings_context')
+);
+```
+
+The `voyage-context-*` models use the [contextualized chunk embeddings API](https://docs.voyageai.com/docs/contextualized-chunk-embeddings).
+The vectorizer sends every chunk it produces as its own document, so chunks of the same
+source document are not embedded in the context of each other. The `input_type` has to be
+`document` or `query` for these models. A chunk longer than 32,000 tokens fails, because
+the API would split it into several chunks.
+
 #### Available Models
 
+All the models take at most 1000 inputs per request. The vectorizer splits larger batches
+into several requests, in order, by the limits below.
+
 **Current Generation (Recommended):**
-| Model | Purpose | Default Dimensions | Max Tokens/Request |
-|-------|---------|-------------------|-------------------|
-| `voyage-3.5-lite` | Cost & latency optimized | 1024 | 1M |
-| `voyage-3.5` | General-purpose optimized | 1024 | 320K |
-| `voyage-3-large` | Best for general-purpose & multilingual | 1024 | 120K |
-| `voyage-code-3` | Code retrieval specialized | 1024 | 120K |
+| Model | Purpose | Dimensions | Max Tokens/Request |
+|-------|---------|------------|-------------------|
+| `voyage-4-large` | Best general-purpose & multilingual retrieval quality | 1024 (default), 256, 512, 2048 | 120K |
+| `voyage-4` | General-purpose & multilingual retrieval | 1024 (default), 256, 512, 2048 | 320K |
+| `voyage-4-lite` | Latency & cost optimized | 1024 (default), 256, 512, 2048 | 1M |
+| `voyage-code-4` | Code retrieval | 1024 (default), 256, 512, 2048 | not documented |
 | `voyage-finance-2` | Finance domain | 1024 | 120K |
 | `voyage-law-2` | Legal documents | 1024 | 120K |
+| `voyage-context-4` | Contextualized chunk embeddings | 1024 (default), 256, 512, 2048 | 120K |
 
 **Older Models:**
-| Model | Purpose | Default Dimensions | Max Tokens/Request |
-|-------|---------|-------------------|-------------------|
-| `voyage-3-lite` | General-purpose (older) | 512 | 120K |
-| `voyage-2` | General-purpose (legacy) | - | 320K |
+| Model | Purpose | Dimensions | Max Tokens/Request |
+|-------|---------|------------|-------------------|
+| `voyage-3-large` | General-purpose & multilingual | 1024 (default), 256, 512, 2048 | 120K |
+| `voyage-3.5` | General-purpose & multilingual | 1024 (default), 256, 512, 2048 | 320K |
+| `voyage-3.5-lite` | Latency & cost optimized | 1024 (default), 256, 512, 2048 | 1M |
+| `voyage-code-3` | Code retrieval | 1024 (default), 256, 512, 2048 | 120K |
+| `voyage-context-3` | Contextualized chunk embeddings | 1024 (default), 256, 512, 2048 | 120K |
+| `voyage-3` | General-purpose & multilingual | 1024 | 320K |
+| `voyage-3-lite` | Latency & cost optimized | 512 | 1M |
+| `voyage-2` | General-purpose | 1024 | 320K |
 
 #### Parameters
 
-The function takes several parameters to customize the Voyage AI embedding configuration:
+The function takes several parameters to customize the Voyage AI by MongoDB embedding configuration:
 
 | Name             | Type    | Default          | Required | Description                                                                                                                                                                                                                                                               |
 |------------------|---------|------------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| model            | text    | -                | ✔        | Specify the name of the [Voyage AI model](https://docs.voyageai.com/docs/embeddings) to use. See table above for available models.                                                                                                                                                                |
-| dimensions       | int     | -                | ✔        | Define the number of dimensions for the embedding vectors. This should match the output dimensions of the chosen model (typically 1024 for voyage-3.x models).                                                                                                                                                   |
-| input_type       | text    | 'document'       | ✖        | Type of the input text: null, 'query', or 'document'. Setting this improves retrieval quality by allowing the model to optimize the embedding.                                                                                                                                                                                                     |
-| api_key_name     | text    | `VOYAGE_API_KEY` | ✖        | Set the name of the environment variable that contains the Voyage AI API key. This allows for flexible API key management without hardcoding keys in the database. On Timescale Cloud, you should set this to the name of the secret that contains the Voyage AI API key. |
-| output_dimension | int     | null             | ✖        | Set the output dimension for embeddings. Supports 256, 512, 1024, or 2048 for voyage-3.x models. Lower dimensions reduce storage (up to 75%) and improve search speed with minimal accuracy loss. Uses Matryoshka embeddings technique. |
-| output_dtype     | text    | 'float'          | ✖        | Set the output data type for embeddings. Options: 'float' (default), 'int8', 'uint8', 'binary', 'ubinary'. Quantized types (int8, uint8) reduce network bandwidth and API costs. Binary types (binary, ubinary) provide maximum compression with 1/8 the dimensions. Embeddings are automatically converted to float for storage in PostgreSQL. |
+| model            | text    | -                | ✔        | Specify the name of the [Voyage AI by MongoDB model](https://docs.voyageai.com/docs/embeddings) to use. See table above for available models. |
+| dimensions       | int     | -                | ✔        | Define the number of dimensions for the embedding vectors. For the models that support flexible dimensions (Matryoshka embeddings), it is sent to Voyage AI by MongoDB as the output dimension: 256, 512, 1024 or 2048. Lower dimensions reduce storage and improve search speed with minimal accuracy loss. The other models have a fixed dimension, which this has to match. |
+| input_type       | text    | 'document'       | ✖        | Type of the input text: null, 'query', or 'document'. Setting this improves retrieval quality by allowing the model to optimize the embedding. The `voyage-context-*` models require 'document' or 'query'. |
+| api_key_name     | text    | `VOYAGE_API_KEY` | ✖        | Set the name of the environment variable that contains the Voyage AI by MongoDB API key. This allows for flexible API key management without hardcoding keys in the database. On Timescale Cloud, you should set this to the name of the secret that contains the Voyage AI by MongoDB API key. |
 
 #### Returns
 
