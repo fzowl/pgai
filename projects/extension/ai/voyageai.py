@@ -2,7 +2,18 @@ from collections.abc import Generator
 
 import voyageai
 
+from . import __version__
+
 DEFAULT_KEY_NAME = "VOYAGE_API_KEY"
+WRAPPER_NAME = "pgai"
+
+
+def _client(api_key: str) -> voyageai.Client:
+    client = voyageai.Client(api_key=api_key)
+    # Registers pgai in the X-Voyage-Wrapper header; the SDK sets the
+    # User-Agent and X-Voyage-Model headers.
+    client.append_client_metadata(WRAPPER_NAME, __version__)
+    return client
 
 
 def embed(
@@ -14,7 +25,7 @@ def embed(
     output_dimension: int | None = None,
     output_dtype: str | None = None,
 ) -> Generator[tuple[int, list[float]], None, None]:
-    client = voyageai.Client(api_key=api_key)
+    client = _client(api_key)
     args = {}
     if truncation is not None:
         args["truncation"] = truncation
@@ -40,7 +51,7 @@ def rerank(
     Rerank documents using Voyage AI reranker API.
     Returns the response as a dictionary for JSON serialization.
     """
-    client = voyageai.Client(api_key=api_key)
+    client = _client(api_key)
     args = {}
     if top_k is not None:
         args["top_k"] = top_k
